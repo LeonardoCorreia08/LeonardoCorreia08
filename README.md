@@ -27,6 +27,7 @@ Projetos em destaque
 4. PIBIC — IA aplicada à análise geológica.
 5. HBR — Inteligência Artificial e Aeroespacial.
 6. Project Ambiental — Machine Learning.
+7. ISS Equipment Lab — Reconstrução 3D interativa e desmontagem progressiva de equipamentos da Estação Espacial Internacional.
 
 ![Status](./profile-3d-contrib/profile-night-rainbow.svg)
 
