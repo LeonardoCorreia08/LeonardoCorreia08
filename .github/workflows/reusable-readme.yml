@@ -21,12 +21,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: baserepo-readme-${{ github.repository }}
+  group: baserepo-readme-\${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
   consent-required:
-    if: ${{ inputs.confirm_external_context != true }}
+    if: \${{ inputs.confirm_external_context != true }}
     runs-on: ubuntu-latest
     steps:
       - name: Confirmação obrigatória
@@ -35,7 +35,7 @@ jobs:
           exit 1
 
   generate-readme:
-    if: ${{ inputs.confirm_external_context == true }}
+    if: \${{ inputs.confirm_external_context == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,24 +47,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Gerar README com o módulo central do BaseRepo
-        uses: LeonardoCorreia08/BaseRepo/actions/readme-generator@main
+      - name: Gerar README com o módulo central da biblioteca pública
+        uses: LeonardoCorreia08/LeonardoCorreia08/actions/readme-generator@main
         with:
-          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+          openai_api_key: \${{ secrets.OPENAI_API_KEY }}
           openai_model: gpt-6.2-sol
-          project_context: ${{ inputs.project_context }}
+          project_context: \${{ inputs.project_context }}
 
       - name: Abrir Pull Request contendo exclusivamente README.md
         uses: peter-evans/create-pull-request@v8.1.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: \${{ secrets.GITHUB_TOKEN }}
           commit-message: "docs: propor atualização do README"
           branch: automation/readme-update
           delete-branch: true
           add-paths: README.md
           title: "docs: proposta de atualização do README"
           body: |
-            Proposta gerada pela automação central do BaseRepo.
+            Proposta gerada pela automação central.
 
             - Este Pull Request deve conter somente README.md.
             - O conteúdo dos arquivos de código-fonte não foi enviado à API.
