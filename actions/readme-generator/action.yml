@@ -23,4 +23,4 @@ runs:
         PROJECT_CONTEXT: ${{ inputs.project_context }}
         OPENAI_MODEL: ${{ inputs.openai_model }}
         GITHUB_REPOSITORY: ${{ github.repository }}
-      run: python "$GITHUB_ACTION_PATH/../../templates/automations/readme/generate_readme.py"
+      run: python "${{ github.action_path }}/../../templates/automations/readme/generate_readme.py"
