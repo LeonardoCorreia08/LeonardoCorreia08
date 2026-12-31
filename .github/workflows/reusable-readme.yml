@@ -1,0 +1,71 @@
+name: BaseRepo - README com IA (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      confirm_external_context:
+        description: "Confirma o envio de documentação e manifestos selecionados à API da OpenAI."
+        required: true
+        type: boolean
+      project_context:
+        description: "Contexto adicional opcional do projeto."
+        required: false
+        type: string
+        default: ""
+    secrets:
+      OPENAI_API_KEY:
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: baserepo-readme-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  consent-required:
+    if: ${{ inputs.confirm_external_context != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmação obrigatória
+        run: |
+          echo "::error::Execução cancelada. Marque a confirmação de envio de contexto ao executar o workflow."
+          exit 1
+
+  generate-readme:
+    if: ${{ inputs.confirm_external_context == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o repositório que chamou o workflow
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Gerar README com o módulo central do BaseRepo
+        uses: LeonardoCorreia08/BaseRepo/actions/readme-generator@main
+        with:
+          openai_api_key: ${{ secrets.OPENAI_API_KEY }}
+          openai_model: gpt-6.2-sol
+          project_context: ${{ inputs.project_context }}
+
+      - name: Abrir Pull Request contendo exclusivamente README.md
+        uses: peter-evans/create-pull-request@v8.1.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "docs: propor atualização do README"
+          branch: automation/readme-update
+          delete-branch: true
+          add-paths: README.md
+          title: "docs: proposta de atualização do README"
+          body: |
+            Proposta gerada pela automação central do BaseRepo.
+
+            - Este Pull Request deve conter somente README.md.
+            - O conteúdo dos arquivos de código-fonte não foi enviado à API.
+            - Revise funcionalidades, links, comandos, versões e evidências antes de mesclar.
