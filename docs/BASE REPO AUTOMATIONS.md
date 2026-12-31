@@ -1,23 +1,36 @@
 # Biblioteca pública de automações
 
-Este repositório de perfil hospeda cópias públicas e reutilizáveis dos workflows centrais do BaseRepo, para que repositórios públicos da conta possam chamá-los.
+Este repositório hospeda a distribuição pública dos workflows reutilizáveis do BaseRepo. Ele atende exclusivamente a projetos públicos da conta.
 
 ## Workflows publicados
 
-- `.github/workflows/reusable-readme.yml`: geração de README com IA via Pull Request.
-- `.github/workflows/reusable-ci.yml`: testes e build para Python, Rust, Web e Unity.
-- `.github/workflows/reusable-security.yml`: CodeQL e revisão de dependências.
+- .github/workflows/reusable-readme.yml: geração de README por Pull Request.
+- .github/workflows/reusable-ci.yml: verificações para Python, Rust, Web e Unity.
+- .github/workflows/reusable-security.yml: CodeQL e revisão de dependências.
+- actions/readme-generator: componente utilizado pelo workflow público de README.
+- templates/automations/readme/generate_readme.py: implementação do gerador.
 
-## Origem privada e atualização
+## Integração com o BaseRepo privado
 
-A origem principal e privada das automações continua em `LeonardoCorreia08/BaseRepo`. Os arquivos deste repositório são uma distribuição pública das partes necessárias para atender projetos públicos.
+A origem de manutenção e o instalador central permanecem no repositório privado LeonardoCorreia08/BaseRepo. Os arquivos desta biblioteca são a distribuição pública dos componentes necessários para projetos públicos.
 
-Ao atualizar os workflows privados do BaseRepo, revise e sincronize manualmente os arquivos públicos correspondentes. Não sincronize secrets, chaves, dados pessoais, projetos privados, logs ou documentação interna para este repositório.
+O instalador escolhe automaticamente esta biblioteca para repositórios públicos e o BaseRepo privado para repositórios privados. Os projetos recebem apenas pequenos arquivos de chamada em .github/workflows; a lógica principal continua nesta biblioteca.
 
-## Segurança
+## Atualização e segurança
 
-- Os workflows públicos não contêm tokens nem credenciais.
+- Ao alterar um workflow privado correspondente, revise e sincronize sua cópia pública.
+- Não copie secrets, chaves, dados pessoais, projetos privados, logs ou documentação interna para este repositório.
 - A chave OpenAI é recebida como secret do repositório chamador.
-- O gerador de README envia somente README, documentação textual e manifestos selecionados; o conteúdo do código-fonte não é enviado.
-- Os workflows precisam de revisão antes de mudanças relevantes; revise actions de terceiros e fixe versões conforme a política de segurança adotada.
-- A análise CodeQL e Dependabot estão sujeitas à disponibilidade e aos recursos habilitados no GitHub.
+- O gerador envia apenas README, documentação textual e manifestos selecionados; não envia o conteúdo dos arquivos de código-fonte.
+- A filtragem de possíveis segredos é heurística e não garante a identificação de todos os dados sensíveis.
+- Revise ações de terceiros, versões utilizadas e permissões antes de alterações relevantes.
+
+## Configuração nos projetos públicos
+
+Depois que os arquivos de chamada forem instalados e integrados por Pull Request:
+
+- README com IA: configure OPENAI_API_KEY no repositório que executará a geração.
+- CI e Build: selecione a tecnologia na execução manual e mantenha os arquivos de dependências e comandos esperados pelo projeto.
+- Auditoria: configure CODEQL_LANGUAGES quando necessário. CodeQL e Dependency Review dependem dos recursos habilitados no GitHub.
+
+A instalação não modifica automaticamente o README principal nem arquivos da aplicação.
