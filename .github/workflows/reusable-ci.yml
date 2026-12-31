@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   python:
-    if: \${{ inputs.stack == 'python' }}
+    if: ${{ inputs.stack == 'python' }}
     name: Python - Ruff e Pytest
     runs-on: ubuntu-latest
     steps:
@@ -58,7 +58,7 @@ jobs:
           fi
 
   rust:
-    if: \${{ inputs.stack == 'rust' }}
+    if: ${{ inputs.stack == 'rust' }}
     name: Rust - fmt, Clippy, testes e build
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +80,7 @@ jobs:
         run: cargo build --workspace --release
 
   web:
-    if: \${{ inputs.stack == 'web' }}
+    if: ${{ inputs.stack == 'web' }}
     name: Web - npm, lint, testes e build
     runs-on: ubuntu-latest
     steps:
@@ -102,7 +102,7 @@ jobs:
         run: npm run build --if-present
 
   unity:
-    if: \${{ inputs.stack == 'unity' }}
+    if: ${{ inputs.stack == 'unity' }}
     name: Unity - Edit Mode e Play Mode
     runs-on: ubuntu-latest
     steps:
@@ -114,18 +114,18 @@ jobs:
         uses: actions/cache@v6
         with:
           path: Library
-          key: Library-\${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
             Library-
       - name: Executar testes Unity com GameCI
         uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
-          githubToken: \${{ secrets.GITHUB_TOKEN }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: All
           artifactsPath: artifacts
       - name: Publicar resultados dos testes
