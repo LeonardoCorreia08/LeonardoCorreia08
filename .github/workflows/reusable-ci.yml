@@ -1,0 +1,129 @@
+name: BaseRepo - CI e Build (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      stack:
+        description: "Tecnologia do projeto."
+        required: true
+        type: string
+    secrets:
+      UNITY_LICENSE:
+        required: false
+      UNITY_EMAIL:
+        required: false
+      UNITY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    if: ${{ inputs.stack == 'python' }}
+    name: Python - Ruff e Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório que chamou o workflow
+        uses: actions/checkout@v7
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar projeto e ferramentas
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f pyproject.toml ]; then
+            pip install -e ".[dev]"
+          elif [ -f requirements-dev.txt ]; then
+            pip install -r requirements-dev.txt
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install ruff pytest
+      - name: Verificar estilo e formatação
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Executar testes
+        run: pytest
+
+  rust:
+    if: ${{ inputs.stack == 'rust' }}
+    name: Rust - fmt, Clippy, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório que chamou o workflow
+        uses: actions/checkout@v7
+      - name: Instalar Rust estável
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Cache do Cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Verificar formatação
+        run: cargo fmt --all -- --check
+      - name: Análise estática
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Executar testes
+        run: cargo test --workspace --all-features
+      - name: Compilar em release
+        run: cargo build --workspace --release
+
+  web:
+    if: ${{ inputs.stack == 'web' }}
+    name: Web - npm, lint, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório que chamou o workflow
+        uses: actions/checkout@v7
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          package-manager-cache: false
+      - name: Instalar dependências
+        run: npm ci
+      - name: Executar lint, quando configurado
+        run: npm run lint --if-present
+      - name: Executar testes, quando configurados
+        run: npm run test --if-present
+      - name: Gerar build, quando configurado
+        run: npm run build --if-present
+
+  unity:
+    if: ${{ inputs.stack == 'unity' }}
+    name: Unity - Edit Mode e Play Mode
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório que chamou o workflow (incluindo Git LFS)
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+      - name: Cache da pasta Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-
+      - name: Executar testes Unity com GameCI
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          testMode: All
+          artifactsPath: artifacts
+      - name: Publicar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-test-results
+          path: artifacts
+          if-no-files-found: warn
